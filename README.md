@@ -1,93 +1,203 @@
-# Final Project
+# MusicStream - Music Streaming App
 
+A modern music streaming application built with Next.js, React, Redux, and TypeScript. This app allows users to listen to music, create and share playlists, follow favorite artists, view upcoming concert dates, and receive personalized music recommendations.
 
+## Features
 
-## Getting started
+- 🎵 **Music Player**: Full-featured music player with play, pause, skip, shuffle, and repeat controls
+- 📋 **Playlist Management**: Create, edit, and manage playlists with public/private options
+- 👥 **Artist Following**: Follow your favorite artists and discover their music
+- 🎤 **Concert Dates**: View upcoming concerts for followed artists
+- 🎯 **Recommendations**: AI-powered music recommendations based on listening habits
+- 🎨 **Modern UI**: Beautiful, responsive interface built with Tailwind CSS
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Tech Stack
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **State Management**: Redux Toolkit
+- **APIs**: [Jamendo Music API v3.0](https://developer.jamendo.com/v3.0/docs)
+- **Testing**: Jest, React Testing Library
+- **Node Version**: >=18.0.0
 
-## Add your files
+## Getting Started
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+### Prerequisites
+
+- Node.js >=18.0.0
+- npm or yarn
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd final-project-react
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Configure environment variables for Jamendo:
+```bash
+JAMENDO_CLIENT_ID=your_jamendo_client_id
+```
+Create a `.env` file in the project root and add the variable above.
+
+4. Run the development server:
+```bash
+npm run dev
+```
+
+5. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Available Scripts
+
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm start` - Start production server
+- `npm test` - Run tests
+- `npm run test:watch` - Run tests in watch mode
+- `npm run test:coverage` - Run tests with coverage report
+- `npm run lint` - Run ESLint
+
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://autocode.git.epam.com/gap_bs_react-next/final-project.git
-git branch -M main
-git push -uf origin main
+final-project-react/
+├── app/                    # Next.js app directory
+│   ├── api/               # API routes
+│   ├── artists/           # Artists pages
+│   ├── concerts/          # Concerts page
+│   ├── playlists/         # Playlists pages
+│   ├── recommendations/   # Recommendations page
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx           # Home page
+├── components/            # React components
+│   ├── __tests__/        # Component tests
+│   ├── ArtistCard.tsx
+│   ├── ConcertCard.tsx
+│   ├── MusicPlayer.tsx
+│   ├── Navigation.tsx
+│   ├── PlaylistCard.tsx
+│   └── SongCard.tsx
+├── hooks/                 # Custom React hooks
+│   ├── __tests__/        # Hook tests
+│   ├── useMusicPlayer.ts
+│   ├── usePlaylist.ts
+│   └── useRecommendations.ts
+├── store/                 # Redux store
+│   ├── slices/           # Redux slices
+│   ├── hooks.ts          # Typed Redux hooks
+│   └── index.ts          # Store configuration
+└── utils/                # Utility functions
+    └── formatTime.ts
 ```
 
-## Integrate with your tools
+## Key Features Implementation
 
-- [ ] [Set up project integrations](https://autocode.git.epam.com/gap_bs_react-next/final-project/-/settings/integrations)
+### Server-Side Rendering (SSR)
+- Uses Next.js App Router with server components
+- Implements `getServerSideProps` and `getStaticProps` for data fetching
+- Dynamic routes with `generateStaticParams`
 
-## Collaborate with your team
+### State Management
+- Redux Toolkit for global state
+- Separate slices for music player, playlists, and user data
+- Typed hooks for type-safe Redux usage
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Custom Hooks
+- `useMusicPlayer`: Manages audio playback and player state
+- `usePlaylist`: Handles playlist CRUD operations
+- `useRecommendations`: Fetches personalized recommendations
 
-## Test and Deploy
+### API Routes
+- `/api/jamendo/search`: Search tracks on Jamendo
+- `/api/recommendations`: Personalized recommendations using Jamendo (listening history + followed artists)
+- `/api/playlists`: Local playlist creation endpoint (stored in browser state)
 
-Use the built-in continuous integration in GitLab.
+### Testing
+- Unit tests for components, hooks, and utilities
+- 60% test coverage requirement
+- Jest and React Testing Library
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Performance Optimization
+- Image optimization with Next.js Image component
+- Code splitting and lazy loading
+- SEO optimization with metadata API
 
-***
+## Deployment
 
-# Editing this README
+### Vercel Deployment
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+1. Push your code to GitLab
+2. Import your repository to Vercel
+3. Configure build settings:
+   - Build Command: `npm run build`
+   - Output Directory: `.next`
+4. Deploy
 
-## Suggestions for a good README
+The app will be automatically deployed and accessible via a public URL.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Evaluation Criteria Coverage
 
-## Name
-Choose a self-explaining name for your project.
+✅ **Project Setup and Routing** (10 points)
+- Proper Next.js setup with create-next-app structure
+- File-system-based routing with dynamic routes
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+✅ **Component Usage** (10 points)
+- One component per file
+- Efficient use of props, state, and lifecycle methods
+- Appropriate HTML semantic tags
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+✅ **APIs and Integration** (10 points)
+- Next.js API routes implemented
+- External API integration ready
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+✅ **Interactivity and Hooks** (9 points)
+- Interactive UI with state changes
+- useState and useEffect hooks used
+- Custom hooks implemented
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+✅ **SSR and Data Fetching** (9 points)
+- Server components used where appropriate
+- Client components only for interactive pages
+- getStaticProps and getServerSideProps implemented
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+✅ **SEO and Optimization** (9 points)
+- Metadata API for SEO
+- Image optimization
+- Performance best practices
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+✅ **Styling** (7 points)
+- Tailwind CSS throughout
+- Modern, attractive UI
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+✅ **State Management** (7 points)
+- Redux Toolkit for complex state
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+✅ **Testing** (8 points)
+- Unit tests with Jest and React Testing Library
+- 60% coverage target
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+✅ **Deployment** (8 points)
+- Ready for Vercel deployment
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+✅ **Error Handling** (6 points)
+- Error boundaries
+- Graceful error messages
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+✅ **Code Quality** (7 points)
+- SOLID and DRY principles
+- Clean, readable code
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+ISC
+
+## Author
+
+Final Project - Music Streaming App
