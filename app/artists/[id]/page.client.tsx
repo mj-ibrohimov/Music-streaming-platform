@@ -19,7 +19,7 @@ export default function ArtistDetailClient({ artist, songs }: ArtistDetailClient
       <div className="container mx-auto px-4 py-8">
         <div className="text-center py-12">
           <h1 className="text-2xl font-bold mb-4">Artist not found</h1>
-          <p className="text-gray-400">This artist could not be loaded from Spotify.</p>
+          <p className="text-gray-400">This artist could not be loaded.</p>
         </div>
       </div>
     );

@@ -133,6 +133,46 @@ export async function jmdFeaturedArtists(limit = 12): Promise<Artist[]> {
   return (results as any[]).map(mapJamendoArtist);
 }
 
+// Discover artists by searching tracks with common words; this helps when the
+// Jamendo artists catalog is sparse. If a query is provided, only that word is
+// used; otherwise a default list of discovery keywords is used.
+export async function jmdDiscoverArtists(search?: string, limitPerQuery = 15): Promise<Artist[]> {
+  if (!jamendoEnvOk()) return [];
+
+  const keywords = search ? [search] : ['star', 'night', 'love', 'city', 'dream'];
+  const seen = new Map<string, Artist>();
+
+  for (const word of keywords) {
+    const tracks = await jamendoGet('/tracks', {
+      search: word,
+      limit: limitPerQuery,
+      include: 'musicinfo+stats',
+      audioformat: 'mp32',
+    });
+
+    (tracks as any[]).forEach((raw) => {
+      const id = String(raw.artist_id ?? '');
+      const name = raw.artist_name ?? '';
+      if (!id || !name || seen.has(id)) return;
+
+      const image = raw.album_image || raw.image || '';
+      const plays = Number(raw.stats?.listened_all ?? 0);
+
+      const artist: Artist = {
+        id,
+        name,
+        imageUrl: image || 'https://via.placeholder.com/300',
+        bio: raw.musicinfo?.description ?? 'Artist on Jamendo',
+        followers: plays,
+      };
+
+      seen.set(id, artist);
+    });
+  }
+
+  return Array.from(seen.values());
+}
+
 export async function jmdArtistById(id: string): Promise<Artist | null> {
   if (!jamendoEnvOk()) return null;
   const results = await jamendoGet('/artists', { id, include: 'musicinfo+stats', imagesize: 300 });
@@ -144,6 +184,50 @@ export async function jmdArtistTopTracks(id: string, limit = 10): Promise<Song[]
   return fetchTracksWithAudio(
     {
       artist_id: id,
+      order: 'popularity_total',
+    },
+    limit,
+  );
+}
+
+const ARTIST_FALLBACK_KEYWORDS = [
+  'star',
+  'night',
+  'love',
+  'city',
+  'dream',
+  'sun',
+  'moon',
+  'sky',
+  'heart',
+  'road',
+];
+
+function hashStringToIndex(input: string | null | undefined, modulo: number): number {
+  if (!modulo || modulo <= 0) return 0;
+  const text = (input ?? '').toString();
+  if (!text.length) return 0;
+
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    hash = (hash * 31 + text.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash) % modulo;
+}
+
+// Pick a deterministic keyword based on the artist id and fetch generic
+// popular tracks for that word. This ensures each artist gets a different
+// fallback set of songs instead of all sharing the same list.
+export async function jmdArtistFallbackTracks(
+  artistId: string | null | undefined,
+  limit = 10,
+): Promise<Song[]> {
+  if (!jamendoEnvOk()) return [];
+  const index = hashStringToIndex(artistId, ARTIST_FALLBACK_KEYWORDS.length);
+  const keyword = ARTIST_FALLBACK_KEYWORDS[index];
+  return fetchTracksWithAudio(
+    {
+      search: keyword,
       order: 'popularity_total',
     },
     limit,

@@ -1,6 +1,6 @@
 import { Artist } from '@/store/slices/userSlice';
 import { Song } from '@/store/slices/musicPlayerSlice';
-import { jmdArtistById, jmdArtistTopTracks, jmdSearchTracks } from '@/utils/jamendo';
+import { jmdArtistById, jmdArtistFallbackTracks } from '@/utils/jamendo';
 
 export async function getStaticProps(id: string): Promise<{ artist: Artist | null; songs: Song[] }> {
   try {
@@ -8,13 +8,9 @@ export async function getStaticProps(id: string): Promise<{ artist: Artist | nul
     let songs: Song[] = [];
 
     if (artist) {
-      // Try Jamendo artist-specific top tracks first.
-      songs = await jmdArtistTopTracks(id, 10);
-
-      // Fallback: search by artist name if no tracks with audio were found.
-      if (songs.length === 0) {
-        songs = await jmdSearchTracks(artist.name, 20);
-      }
+      // Always use keyword-based discovery so each artist gets a distinct
+      // set of tracks, independent of Jamendo's artist catalog coverage.
+      songs = await jmdArtistFallbackTracks(id, 10);
     }
 
     return {

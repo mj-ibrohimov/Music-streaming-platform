@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAppSelector } from '@/store/hooks';
 import { Song } from '@/store/slices/musicPlayerSlice';
 
@@ -6,29 +6,15 @@ export const useRecommendations = () => {
   const [recommendations, setRecommendations] = useState<Song[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const listeningHistory = useAppSelector((state) => state.user.listeningHistory);
   const followedArtists = useAppSelector((state) => state.user.followedArtists);
-  const allSongs = useAppSelector((state) => {
-    const songs: Song[] = [];
-    state.playlist.playlists.forEach(playlist => {
-      playlist.songs.forEach(song => {
-        if (!songs.find(s => s.id === song.id)) {
-          songs.push(song);
-        }
-      });
-    });
-    return songs;
-  });
-
-  // Track when recommendations were last refreshed to avoid refetching too often
-  const lastFetchedRef = useRef<number | null>(null);
 
   useEffect(() => {
     const fetchRecommendations = async () => {
       setLoading(true);
       setError(null);
-      
+
       try {
         const response = await fetch('/api/recommendations', {
           method: 'POST',
@@ -36,7 +22,6 @@ export const useRecommendations = () => {
           body: JSON.stringify({
             history: listeningHistory,
             followedArtists,
-            allSongs: allSongs.map(s => s.id),
           }),
         });
 
@@ -54,16 +39,8 @@ export const useRecommendations = () => {
       }
     };
 
-    const now = Date.now();
-    const shouldFetch =
-      (listeningHistory.length > 0 || followedArtists.length > 0) &&
-      (!lastFetchedRef.current || now - lastFetchedRef.current > 60 * 60 * 1000); // 1 hour
-
-    if (shouldFetch) {
-      lastFetchedRef.current = now;
-      fetchRecommendations();
-    }
-  }, [listeningHistory, followedArtists, allSongs]);
+    fetchRecommendations();
+  }, [listeningHistory, followedArtists]);
 
   return { recommendations, loading, error };
 };

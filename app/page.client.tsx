@@ -25,7 +25,6 @@ export default function HomeClient({
 }: HomeClientProps) {
   const dispatch = useAppDispatch();
   const { playSong, setQueue } = useMusicPlayer();
-  const { recommendations, loading: recLoading, error: recError } = useRecommendations();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<Song[]>([]);
@@ -152,40 +151,9 @@ export default function HomeClient({
         </div>
       </section>
 
-      <section className="mb-12">
-        <h2 className="text-2xl font-bold mb-6">Recommended For You</h2>
-        {recLoading && (
-          <p className="text-gray-400 mb-4">Loading personalized recommendations...</p>
-        )}
-        {recError && (
-          <p className="text-red-400 mb-4">Error loading recommendations: {recError}</p>
-        )}
-        {!recLoading && !recError && recommendations.length === 0 && (
-          <p className="text-gray-400">
-            Start playing music and following artists to see personalized recommendations.
-          </p>
-        )}
-        {!recLoading && recommendations.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {recommendations.map((song) => (
-              <SongCard
-                key={song.id}
-                song={song}
-                onPlay={(s) => playFromList(s, recommendations)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section>
-        <h2 className="text-2xl font-bold mb-6">Featured Artists</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featuredArtists.map((artist) => (
-            <ArtistCard key={artist.id} artist={artist} />
-          ))}
-        </div>
-      </section>
+      {/* Recommendations and featured artists are no longer shown on the homepage.
+          Users can access recommendations from the dedicated Recommendations page
+          and artists from the Artists page in the navigation. */}
     </div>
   );
 }
